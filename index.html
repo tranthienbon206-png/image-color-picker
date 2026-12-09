@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ tạo mã màu từ hình ảnh</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+
+    <style type="text/tailwindcss">
+        @theme {
+      --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+      --color-primary: #fdca1e;
+      --color-primary-hover: #e8b008;
+      --color-primary-soft: #fffbeb;
+      --color-primary-ink: #9c6406;
+      --color-ink: #0f172a;
+      --color-neutral: #e5e7eb;
+    }
+  </style>
+</head>
+
+<body class="bg-white font-sans text-ink antialiased">
+    <main class="mx-auto max-w-5xl p-4 sm:p-6">
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+
+            <div class="mb-5">
+                <h2 class="text-xl font-bold sm:text-2xl">🎨 Tạo mã màu từ hình ảnh</h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    Tải ảnh lên và nhấn vào bất kỳ vị trí nào để lấy mã màu HEX, RGB.
+                </p>
+            </div>
+
+            <!-- Upload ảnh -->
+            <div id="dropZone"
+                class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center transition hover:border-amber-400 sm:p-8">
+
+                <div class="mb-3 text-4xl">🖼️</div>
+
+                <p class="font-semibold">Chọn hình ảnh của bạn</p>
+                <p class="mt-1 text-sm text-slate-500">
+                    Hỗ trợ JPG, PNG, WEBP. Tối đa 50MB.
+                </p>
+
+                <label for="imageInput"
+                    class="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary px-6 font-bold text-slate-900 transition hover:bg-primary-hover">
+                    Chọn hình ảnh
+                </label>
+
+                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+                <p id="fileName" class="mt-3 text-sm text-slate-500"></p>
+            </div>
+
+            <p id="errorMessage" class="mt-3 hidden rounded-xl bg-red-50 p-3 text-sm text-red-600"></p>
+
+            <!-- Khu vực ảnh -->
+            <div id="imageSection" class="mt-6 hidden">
+
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold">Chọn màu trên hình ảnh</h3>
+                    <button id="resetImage"
+                        class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">
+                        Xóa ảnh
+                    </button>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+                    <img id="previewImage" alt="Hình ảnh xem trước"
+                        class="mx-auto max-h-[500px] max-w-full cursor-crosshair object-contain">
+                </div>
+
+                <p class="mt-2 text-center text-xs text-slate-500">
+                    Nhấn vào vị trí trên ảnh để lấy màu mong muốn.
+                </p>
+            </div>
+
+            <!-- Kết quả -->
+            <div class="mt-6">
+                <h3 class="mb-3 font-bold">Màu đã chọn</h3>
+
+                <div class="grid gap-4 sm:grid-cols-[150px_1fr]">
+
+                    <div id="colorPreview"
+                        class="flex min-h-32 items-center justify-center rounded-xl border border-slate-200 bg-[#fdca1e]">
+                        <span id="colorLabel" class="rounded-lg bg-white/90 px-3 py-2 text-sm font-bold">
+                            #FDCA1E
+                        </span>
+                    </div>
+
+                    <div class="space-y-3">
+
+                        <div class="rounded-xl bg-slate-50 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs text-slate-500">Mã HEX</p>
+                                    <p id="hexValue" class="mt-1 font-bold">#FDCA1E</p>
+                                </div>
+                                <button data-copy="hex"
+                                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:border-amber-400">
+                                    Sao chép
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-50 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs text-slate-500">Mã RGB</p>
+                                    <p id="rgbValue" class="mt-1 font-bold">rgb(253, 202, 30)</p>
+                                </div>
+                                <button data-copy="rgb"
+                                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:border-amber-400">
+                                    Sao chép
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lịch sử màu -->
+            <div class="mt-8 border-t border-slate-200 pt-5">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold">Lịch sử màu đã chọn</h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Nhấn vào màu để xem lại hoặc sao chép mã màu.
+                        </p>
+                    </div>
+
+                    <button id="clearHistory"
+                        class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-red-500 hover:bg-red-50">
+                        Xóa lịch sử
+                    </button>
+                </div>
+
+                <div id="historyList" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                    <div class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-400">
+                        Chưa có màu nào được chọn.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Thông báo -->
+            <div id="toast"
+                class="mt-4 hidden rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white">
+                Đã sao chép mã màu!
+            </div>
+
+        </section>
+
+        <div class="mt-4 rounded-xl bg-amber-50 p-4">
+            <p class="text-sm font-semibold text-amber-900">💡 Mẹo sử dụng</p>
+            <p class="mt-1 text-sm text-amber-800">
+                Bạn có thể sử dụng mã HEX hoặc RGB để thiết lập màu sắc cho chữ,
+                nền và các thành phần trong website bằng CSS.
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        async function gbCopy(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) { }
+
+            const t = document.createElement('textarea');
+            t.value = text;
+            t.style.position = 'fixed';
+            t.style.opacity = '0';
+            document.body.appendChild(t);
+            t.select();
+            const ok = document.execCommand('copy');
+            t.remove();
+            return ok;
+        }
+
+        function gbDownload(data, filename, type = 'application/octet-stream') {
+            const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type}));
+            const a = Object.assign(document.createElement('a'), {href: url, download: filename});
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        const imageInput = document.getElementById('imageInput');
+        const previewImage = document.getElementById('previewImage');
+        const imageSection = document.getElementById('imageSection');
+        const dropZone = document.getElementById('dropZone');
+        const errorMessage = document.getElementById('errorMessage');
+
+        const colorPreview = document.getElementById('colorPreview');
+        const colorLabel = document.getElementById('colorLabel');
+        const hexValue = document.getElementById('hexValue');
+        const rgbValue = document.getElementById('rgbValue');
+        const historyList = document.getElementById('historyList');
+
+        let currentHex = '#FDCA1E';
+        let currentRgb = 'rgb(253, 202, 30)';
+        let history = [];
+        let imageUrl = null;
+
+        // Hiển thị thông báo
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        // Thông báo lỗi
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+
+        // Đọc hình ảnh
+        function loadImage(file) {
+            hideError();
+
+            if (!file) return;
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+            if (!allowedTypes.includes(file.type)) {
+                showError('Vui lòng chọn ảnh JPG, PNG hoặc WEBP.');
+                return;
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                showError('Ảnh vượt quá giới hạn 50MB. Vui lòng chọn ảnh khác.');
+                return;
+            }
+
+            if (imageUrl) URL.revokeObjectURL(imageUrl);
+
+            imageUrl = URL.createObjectURL(file);
+
+            previewImage.onload = () => {
+                imageSection.classList.remove('hidden');
+                document.getElementById('fileName').textContent =
+                    `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+            };
+
+            previewImage.onerror = () => {
+                showError('Không thể đọc hình ảnh này. Vui lòng thử ảnh khác.');
+            };
+
+            previewImage.src = imageUrl;
+        }
+
+        imageInput.addEventListener('change', (e) => {
+            loadImage(e.target.files[0]);
+        });
+
+        // Kéo thả hình ảnh
+        ['dragenter', 'dragover'].forEach(event => {
+            dropZone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-amber-400', 'bg-amber-50');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(event => {
+            dropZone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-amber-400', 'bg-amber-50');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            loadImage(file);
+        });
+
+        // Chuyển RGB sang HEX
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b]
+                .map(value => value.toString(16).padStart(2, '0'))
+                .join('')
+                .toUpperCase();
+        }
+
+        // Chọn màu từ ảnh
+        previewImage.addEventListener('click', (e) => {
+            if (!previewImage.naturalWidth) return;
+
+            const rect = previewImage.getBoundingClientRect();
+
+            const x = Math.floor(
+                (e.clientX - rect.left) * previewImage.naturalWidth / rect.width
+            );
+
+            const y = Math.floor(
+                (e.clientY - rect.top) * previewImage.naturalHeight / rect.height
+            );
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1;
+            canvas.height = 1;
+
+            const ctx = canvas.getContext('2d', {willReadFrequently: true});
+
+            try {
+                ctx.drawImage(previewImage, x, y, 1, 1, 0, 0, 1, 1);
+
+                const pixel = ctx.getImageData(0, 0, 1, 1).data;
+
+                const r = pixel[0];
+                const g = pixel[1];
+                const b = pixel[2];
+
+                const hex = rgbToHex(r, g, b);
+                const rgb = `rgb(${r}, ${g}, ${b})`;
+
+                updateColor(hex, rgb);
+                addHistory(hex, rgb);
+
+            } catch (error) {
+                showError('Không thể lấy màu từ ảnh này.');
+            }
+        });
+
+        // Cập nhật màu
+        function updateColor(hex, rgb) {
+            currentHex = hex;
+            currentRgb = rgb;
+
+            colorPreview.style.backgroundColor = hex;
+            colorLabel.textContent = hex;
+            hexValue.textContent = hex;
+            rgbValue.textContent = rgb;
+        }
+
+        // Thêm màu vào lịch sử
+        function addHistory(hex, rgb) {
+            history = history.filter(item => item.hex !== hex);
+
+            history.unshift({hex, rgb});
+
+            if (history.length > 20) {
+                history.pop();
+            }
+
+            renderHistory();
+        }
+
+        // Hiển thị lịch sử
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = `
+        <div class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-400">
+          Chưa có màu nào được chọn.
+        </div>
+      `;
+                return;
+            }
+
+            historyList.innerHTML = history.map((item, index) => `
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <button
+          type="button"
+          class="h-20 w-full cursor-pointer"
+          style="background-color: ${item.hex}"
+          data-index="${index}"
+          aria-label="Chọn màu ${item.hex}">
+        </button>
+
+        <div class="flex items-center justify-between gap-1 p-2">
+          <button
+            type="button"
+            class="text-sm font-bold hover:text-amber-700"
+            data-select="${index}">
+            ${item.hex}
+          </button>
+
+          <button
+            type="button"
+            class="rounded-lg p-1 text-xs text-slate-500 hover:bg-slate-100"
+            data-history-copy="${index}">
+            Copy
+          </button>
+        </div>
+      </div>
+    `).join('');
+        }
+
+        // Xử lý lịch sử màu
+        historyList.addEventListener('click', async (e) => {
+            const selectButton = e.target.closest('[data-select], [data-index]');
+            const copyButton = e.target.closest('[data-history-copy]');
+
+            if (copyButton) {
+                const item = history[Number(copyButton.dataset.historyCopy)];
+                if (item && await gbCopy(item.hex)) {
+                    showToast('Đã sao chép ' + item.hex);
+                }
+                return;
+            }
+
+            if (selectButton) {
+                const index = Number(
+                    selectButton.dataset.select ?? selectButton.dataset.index
+                );
+
+                const item = history[index];
+
+                if (item) {
+                    updateColor(item.hex, item.rgb);
+                }
+            }
+        });
+
+        // Sao chép mã HEX và RGB
+        document.querySelectorAll('[data-copy]').forEach(button => {
+            button.addEventListener('click', async () => {
+                const type = button.dataset.copy;
+                const value = type === 'hex' ? currentHex : currentRgb;
+
+                if (await gbCopy(value)) {
+                    showToast('Đã sao chép ' + value);
+                } else {
+                    showToast('Không thể sao chép mã màu.');
+                }
+            });
+        });
+
+        // Xóa lịch sử
+        document.getElementById('clearHistory').addEventListener('click', () => {
+            history = [];
+            renderHistory();
+            showToast('Đã xóa lịch sử màu.');
+        });
+
+        // Xóa ảnh
+        document.getElementById('resetImage').addEventListener('click', () => {
+            if (imageUrl) {
+                URL.revokeObjectURL(imageUrl);
+                imageUrl = null;
+            }
+
+            previewImage.removeAttribute('src');
+            imageInput.value = '';
+            imageSection.classList.add('hidden');
+            document.getElementById('fileName').textContent = '';
+            hideError();
+        });
+
+        // Màu mặc định ban đầu
+        updateColor('#FDCA1E', 'rgb(253, 202, 30)');
+    </script>
+
+</body>
+
+</html>
